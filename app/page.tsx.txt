@@ -1,0 +1,41 @@
+// app/page.tsx
+import { supabase } from "@/lib/supabaseClient";
+import MaterialCard from "@/components/MaterialCard";
+import type { Material } from "@/types/material";
+
+export const revalidate = 0; // always fetch fresh data in dev
+
+export default async function DashboardPage() {
+  const { data: materials, error } = await supabase
+    .from("materials")
+    .select("*")
+    .order("uploaded_at", { ascending: false });
+
+  if (error) {
+    console.error("Supabase fetch error:", error);
+    return (
+      <div className="text-red-600">
+        Failed to load materials. Check Supabase config.
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-semibold">My Knowledge Workspace</h1>
+      <p className="text-gray-600">
+        Upload audio, video, or text — then transcribe and summarize them with AI.
+      </p>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {materials && materials.length > 0 ? (
+          materials.map((m: Material) => (
+            <MaterialCard key={m.id} material={m} />
+          ))
+        ) : (
+          <p className="text-gray-500">No materials yet. Try seeding the database or uploading one.</p>
+        )}
+      </div>
+    </div>
+  );
+}
